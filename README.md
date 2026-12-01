@@ -69,15 +69,15 @@ CSV는 케이스 ID·활동·시각 매핑을 필수로, 자원·lifecycle은 �
 
 | 검증 단계 | 결과 |
 |---|---:|
-| 현재 공개 트리 Python 회귀 테스트 | 226 / 226 검증 통과 |
+| 현재 공개 트리 Python 회귀 테스트 | 235 / 235 검증 통과 |
 | 웹 프로덕션 빌드 | 통과 |
 | Playwright 전체 흐름 | 2 / 2 통과 |
 
 현재 결과의 조건은 BPIC12·Help Desk 원본과 BPIC12 기준 DB를 준비하고,
 `uv sync --extra test --extra eval`로 PM4Py를 포함한 평가 의존성을 설치한 뒤
 `PIW_REQUIRE_REAL_DATA=1`로 실행하는 것입니다.
-전체 실행의 223건은 바로 통과했고, Windows socket의 WinError 10014로 실패한
-3건은 코드 변경 없이 한 번 재시도해 모두 통과했습니다.
+235건이 skip 없이 모두 통과했습니다(성능 개선 PR #4 병합 시점,
+[`evidence/performance/README.md`](evidence/performance/README.md)).
 원본이 없으면 관련 테스트는 사유와 함께 skip하며, 위 환경 변수 설정 시에는 실패합니다.
 원본 데이터셋은 저장소에 포함하지 않습니다. 재현 절차는 [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md)에 있습니다.
 
