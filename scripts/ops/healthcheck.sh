@@ -17,7 +17,7 @@ probe() {
     local url=$1 response
     shift
     if ! response=$(curl --fail --silent --show-error --noproxy '*' --max-time 10 \
-        --retry 3 --retry-delay 2 "$@" "$url"); then
+        --retry 3 --retry-delay 2 --retry-connrefused "$@" "$url"); then
         log "ERROR request failed $url"
         failed=1
     elif ! jq -es 'length == 1 and (.[0] | .status == "ok" and

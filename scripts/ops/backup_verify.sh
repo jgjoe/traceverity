@@ -12,9 +12,9 @@ work=
 pending=
 cleanup() {
     local rc=$?
-    if ((rc != 0)); then log "ERROR backup or restore failed exit=$rc"; fi
-    if [[ -n $work ]]; then rm -rf -- "$work"; fi
     if [[ -n $pending ]]; then rm -f -- "$pending"; fi
+    if [[ -n $work ]]; then rm -rf -- "$work"; fi
+    if ((rc != 0)); then log "ERROR backup or restore failed exit=$rc"; fi
 }
 trap cleanup EXIT
 die() { log "ERROR $*"; exit 1; }
@@ -109,11 +109,11 @@ check_wal
 mv -T -- "$pending" "$archive"
 pending=
 log "OK archive=${archive##*/} checksums verified, restored ready=$ready"
-# Optional phase 2 S3 upload, unverified. Never invoke aws for a local-only backup.
+find "$dest" -maxdepth 1 -type f -name 'traceverity-*.tar.gz' -mmin "+$((days * 1440))" -delete
+# Optional phase 2 S3 upload, unverified.
 if [[ -n ${BACKUP_S3_URI:-} ]]; then
     [[ $BACKUP_S3_URI == s3://?* ]] || die "expected an S3 URI"
     aws s3 cp "$archive" "${BACKUP_S3_URI%/}/"
     log "OK S3 upload"
 fi
-find "$dest" -maxdepth 1 -type f -name 'traceverity-*.tar.gz' -mmin "+$((days * 1440))" -delete
 log "OK backup complete retention_days=$days"

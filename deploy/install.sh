@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Dedicated Ubuntu 24.04 VM, trusted checkout, system-wide uv on root's PATH.
-# sudo bash deploy/install.sh --allow-cidr <management IPv4 CIDR> [--bpic12 <file>] [--web-dist-src <dir>]
+# sudo --preserve-env=SSH_CONNECTION bash deploy/install.sh --allow-cidr <management IPv4 CIDR> [--bpic12 <file>] [--web-dist-src <dir>]
+# At a local VM console only, add --local-console when using sudo.
 set -euo pipefail
 umask 022
 die() { echo "install: $*" >&2; exit 1; }
@@ -10,7 +11,13 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 dist=$repo/web/dist
 source_file=
 cidr=${UFW_ALLOW_CIDR:-}
+local_console=false
 while (($#)); do
+    if [[ $1 == --local-console ]]; then
+        local_console=true
+        shift
+        continue
+    fi
     (($# >= 2)) || die "missing value for $1"
     case "$1" in
         --allow-cidr) cidr=$2 ;;
@@ -27,6 +34,9 @@ dist=$(realpath "$dist")
     die "use a separate build directory containing only regular files and directories"
 command -v uv >/dev/null || die "install uv on root's PATH first"
 [[ -n $cidr ]] || die "set UFW_ALLOW_CIDR or --allow-cidr to the trusted management network"
+if [[ -n ${SUDO_USER:-} && -z ${SSH_CONNECTION:-} && $local_console == false ]]; then
+    die "missing SSH connection details: use sudo --preserve-env=SSH_CONNECTION or --local-console at the VM console"
+fi
 cidr=$(/usr/bin/python3 - "$cidr" "${SSH_CONNECTION:-}" <<'PY'
 import ipaddress
 import sys
@@ -144,8 +154,17 @@ else
     raw=$data/raw
     install -d -o root -g traceverity -m 0750 "$raw"
     install -o root -g traceverity -m 0640 "$source_file" "$raw/BPI_Challenge_2012.xes.gz"
+    pending_db=$core/.bpic12-install.duckdb
+    cleanup_import() {
+        sudo -u traceverity rm -f -- "$pending_db" "$pending_db.wal"
+    }
+    cleanup_import
+    trap cleanup_import EXIT
     sudo -u traceverity "$app/.venv/bin/piw-slice0" --source "$raw/BPI_Challenge_2012.xes.gz" \
-        --database "$PIW_DATABASE" --report "$core/bpic2012-core-report.json"
+        --database "$pending_db" --report "$core/bpic2012-core-report.json"
+    [[ ! -e $pending_db.wal ]] || die "initial database still has a WAL"
+    sudo -u traceverity mv -T -- "$pending_db" "$PIW_DATABASE"
+    trap - EXIT
 fi
 
 cert=$conf/tls/server.crt
