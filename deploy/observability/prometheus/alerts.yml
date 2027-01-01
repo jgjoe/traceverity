@@ -1,0 +1,44 @@
+groups:
+  - name: traceverity
+    rules:
+      - alert: TraceVerityHealthProbeDown
+        expr: probe_success{job=~"blackbox_http_internal|blackbox_https_nginx"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Readiness failed on {{ $labels.job }}'
+
+      - alert: TraceVerityDiskUsageHigh
+        expr: |
+          (1 - (
+            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|devtmpfs|proc|sysfs|cgroup2|ramfs|nsfs|tracefs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|devtmpfs|proc|sysfs|cgroup2|ramfs|nsfs|tracefs"}
+          )) * 100 > 85
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Disk usage above 85% on {{ $labels.mountpoint }}'
+
+      - alert: TraceVerityServiceMemoryOrOOM
+        expr: |
+          label_replace(
+            (traceverity_service_memory_working_set_bytes / traceverity_service_memory_max_bytes > 0.85)
+            and traceverity_service_cgroup_present == 1
+            and traceverity_service_memory_max_bytes > 0,
+            "reason", "memory_near_limit", "job", ".*"
+          )
+          or label_replace(
+            increase(node_systemd_service_restart_total{name="traceverity.service"}[10m]) > 0,
+            "reason", "service_restart", "job", ".*"
+          )
+          or label_replace(
+            increase(node_vmstat_oom_kill[10m]) > 0,
+            "reason", "vm_oom_kill", "job", ".*"
+          )
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'TraceVerity resource event ({{ $labels.reason }})'

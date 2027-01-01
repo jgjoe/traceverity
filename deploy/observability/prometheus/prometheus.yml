@@ -1,0 +1,33 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  - job_name: node
+    static_configs:
+      - targets: ['127.0.0.1:9100']
+
+  - job_name: blackbox_http_internal
+    metrics_path: /probe
+    params:
+      module: [http_ready]
+    static_configs:
+      - targets: ['http://127.0.0.1:__PIW_PORT__/api/health']
+    relabel_configs: &probe_target
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: '127.0.0.1:9115'
+
+  - job_name: blackbox_https_nginx
+    metrics_path: /probe
+    params:
+      module: [https_ready]
+    static_configs:
+      - targets: ['https://127.0.0.1/api/health']
+    relabel_configs: *probe_target
