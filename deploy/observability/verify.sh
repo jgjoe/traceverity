@@ -26,7 +26,7 @@ secret=/etc/traceverity/observability-grafana.env
 [[ $(systemctl show -p User --value traceverity-obs-metrics.service) == prometheus ]] ||
     die "unexpected metrics user"
 pid=$(systemctl show -p MainPID --value alloy)
-groups=$(awk '/^Groups:/ {print $0}' "/proc/$pid/status")
+groups=$(awk '/^Groups:/ {$1=""; print}' "/proc/$pid/status")
 for group in adm systemd-journal; do
     [[ " $groups " == *" $(getent group "$group" | cut -d: -f3) "* ]] || die "Alloy lacks $group"
 done

@@ -48,14 +48,17 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Block package starts, including direct systemctl calls. Keep masks on failure
-# until a retry installs the private listeners.
+# Loki ships a unit in /etc that takes precedence over a runtime mask.
+# Keep the startup conditions in place on failure until a retry configures loopback.
 for service in "${services[@]}"; do
     if systemctl is-active --quiet "$service.service"; then
         systemctl stop "$service.service"
     fi
+    guard=/etc/systemd/system/$service.service.d/traceverity-installing.conf
+    install -d -m 0755 "$(dirname "$guard")"
+    printf '[Unit]\nConditionPathExists=!%s\n' "$guard" > "$guard"
 done
-systemctl mask --runtime "${services[@]/%/.service}"
+systemctl daemon-reload
 if [[ ! -e $policy && ! -L $policy ]]; then
     printf '#!/bin/sh\nexit 101\n' > "$work/policy"
     chmod 0755 "$work/policy"
@@ -78,7 +81,7 @@ trap - EXIT
 
 [[ " $(id -Gn alloy) " != *" traceverity "* ]] || die "alloy cannot belong to traceverity"
 install -d -o prometheus -g prometheus -m 0755 /var/lib/prometheus/node-exporter
-install -d -o loki -g loki -m 0750 /var/lib/loki
+install -d -o loki -g "$(id -gn loki)" -m 0700 /var/lib/loki
 install -d -o alloy -g alloy -m 0750 /var/lib/alloy
 install -m 0755 "$here/collect_service_metrics.sh" /usr/local/lib/traceverity/ops/
 install -m 0644 "$here/systemd"/traceverity-obs-metrics.* /etc/systemd/system/
@@ -106,11 +109,14 @@ promtool check config /etc/prometheus/prometheus.yml
 alloy validate /etc/alloy/config.alloy
 loki -verify-config=true -config.file=/etc/loki/loki-config.yml
 
-systemctl unmask --runtime "${services[@]/%/.service}"
+for service in "${services[@]}"; do
+    unlink "/etc/systemd/system/$service.service.d/traceverity-installing.conf"
+done
 systemctl daemon-reload
 systemctl reload nginx
 systemctl start traceverity-obs-metrics.service
 systemctl enable --now traceverity-obs-metrics.timer
 for service in "${services[@]}"; do
-    systemctl enable --now "$service.service"
+    systemctl enable "$service.service"
+    systemctl restart "$service.service"
 done
