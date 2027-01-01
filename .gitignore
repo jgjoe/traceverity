@@ -6,6 +6,7 @@ __pycache__/
 .coverage
 .env
 .env.*
+!.env.example
 
 # Raw sources, imported sources, registries, and generated analytical state
 data/raw/
@@ -34,6 +35,7 @@ evidence/*
 !evidence/v2-crosscheck.json
 !evidence/v2-ai-verification.json
 !evidence/v2-helpdesk-analysis.json
+!evidence/v3-linux-ops-summary.json
 !evidence/performance/
 
 # Private/internal project state

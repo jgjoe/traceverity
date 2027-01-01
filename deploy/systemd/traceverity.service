@@ -1,0 +1,32 @@
+[Unit]
+Description=TraceVerity FastAPI on loopback
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+User=traceverity
+Group=traceverity
+WorkingDirectory=/opt/traceverity
+EnvironmentFile=/etc/traceverity/traceverity.env
+ExecStart=/opt/traceverity/.venv/bin/piw-web --port ${PIW_PORT} --database ${PIW_DATABASE} --registry-root ${PIW_REGISTRY_ROOT} --upload-root ${PIW_UPLOAD_ROOT} --web-dist ${PIW_WEB_DIST}
+Restart=on-failure
+RestartSec=3
+MemoryMax=1G
+CPUQuota=150%
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/lib/traceverity /var/log/traceverity
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

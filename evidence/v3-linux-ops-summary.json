@@ -1,0 +1,620 @@
+{
+  "scope": {
+    "environment": "Local Multipass Ubuntu VM, Windows host, self-signed TLS",
+    "unverified": [
+      "AWS EC2",
+      "Let’s Encrypt",
+      "S3"
+    ],
+    "capturedUtc": "2027-01-01T20:30:10.7077813Z",
+    "baseHeadBeforeFixes": "0f0359d538ebab716335ddcc19661bb9f25b30f7",
+    "notes": "Selected lines only. VM hostname and private addresses masked. Journal times KST, ops.log UTC."
+  },
+  "vm": {
+    "name": "<VM_HOSTNAME>",
+    "ip": "<VM_IPV4>",
+    "host": "<HOST_IPV4>",
+    "cidr": "<MGMT_CIDR>",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-155-generic",
+    "uv": "0.14.0",
+    "shellcheck": "0.9.0",
+    "nginx": "1.24.0 (Ubuntu)"
+  },
+  "deployment": {
+    "shellcheckExit": 0,
+    "installExit": 0,
+    "rerunExit": 0,
+    "canonicalDbRetained": true,
+    "sourceSha256": "5cd9cc16b9bcb20bd4aae45666a5d87479ddbf47e6371618b6ad217174cecdf3",
+    "rerunEvidence": [
+      "Skipping adding existing rule",
+      "Existing canonical database retained"
+    ]
+  },
+  "axis1": {
+    "user": "traceverity",
+    "group": "traceverity",
+    "app": "127.0.0.1:8000",
+    "nginx": [
+      "0.0.0.0:80",
+      "0.0.0.0:443"
+    ],
+    "ufwAllowedTcp": [
+      22,
+      80,
+      443
+    ],
+    "permissions": [
+      {
+        "mode": "750",
+        "ownerGroup": "root:traceverity",
+        "path": "/opt/traceverity"
+      },
+      {
+        "mode": "750",
+        "ownerGroup": "root:traceverity",
+        "path": "/var/lib/traceverity"
+      },
+      {
+        "mode": "750",
+        "ownerGroup": "traceverity:traceverity",
+        "path": "/var/lib/traceverity/core"
+      },
+      {
+        "mode": "750",
+        "ownerGroup": "traceverity:traceverity",
+        "path": "/var/lib/traceverity/datasets"
+      },
+      {
+        "mode": "750",
+        "ownerGroup": "traceverity:traceverity",
+        "path": "/var/lib/traceverity/imports"
+      },
+      {
+        "mode": "755",
+        "ownerGroup": "root:root",
+        "path": "/var/www/traceverity"
+      },
+      {
+        "mode": "750",
+        "ownerGroup": "root:traceverity",
+        "path": "/var/log/traceverity"
+      },
+      {
+        "mode": "660",
+        "ownerGroup": "root:traceverity",
+        "path": "/var/log/traceverity/ops.log"
+      },
+      {
+        "mode": "700",
+        "ownerGroup": "root:root",
+        "path": "/var/backups/traceverity"
+      },
+      {
+        "mode": "600",
+        "ownerGroup": "root:root",
+        "path": "/etc/traceverity/traceverity.env"
+      },
+      {
+        "mode": "600",
+        "ownerGroup": "root:root",
+        "path": "/etc/traceverity/tls/server.key"
+      },
+      {
+        "mode": "644",
+        "ownerGroup": "root:root",
+        "path": "/etc/traceverity/tls/server.crt"
+      }
+    ],
+    "hostHttpsRoot": 200,
+    "hostHttpRedirect": 301,
+    "location": "https://<VM_IPV4>/",
+    "host8000CurlExit": 28,
+    "host8000TimeoutMs": 5009,
+    "managementCidr": "<MGMT_CIDR>",
+    "ufw": [
+      "Default: deny (incoming), allow (outgoing), disabled (routed)",
+      "22/tcp                     ALLOW IN    <MGMT_CIDR>",
+      "80/tcp                     ALLOW IN    <MGMT_CIDR>",
+      "443/tcp                    ALLOW IN    <MGMT_CIDR>"
+    ],
+    "ps": [
+      "traceverity      traceverity         5041 /opt/traceverity/.venv/bin/python /opt/traceverity/.venv/bin/piw-web --port 8000 --database /var/lib/traceverity/core/bpic2012.duckdb --registry-root /var/lib/traceverity/datasets --upload-root /var/lib/traceverity/imports --web-dist /var/www/traceverity"
+    ],
+    "sockets": [
+      "tcp   LISTEN 0      511             0.0.0.0:80        0.0.0.0:*    users:((\"nginx\",pid=5036,fd=5),(\"nginx\",pid=5035,fd=5),(\"nginx\",pid=5034,fd=5))",
+      "tcp   LISTEN 0      511             0.0.0.0:443       0.0.0.0:*    users:((\"nginx\",pid=5036,fd=6),(\"nginx\",pid=5035,fd=6),(\"nginx\",pid=5034,fd=6))",
+      "tcp   LISTEN 0      2048          127.0.0.1:8000      0.0.0.0:*    users:((\"piw-web\",pid=5041,fd=6))"
+    ],
+    "hostCurl": [
+      "HTTP/1.1 200 OK",
+      "Content-Type: text/html",
+      "    <title>TraceVerity — Process Intelligence Workbench</title>",
+      "HTTP/1.1 301 Moved Permanently",
+      "Location: https://<VM_IPV4>/",
+      "*   Trying <VM_IPV4>:8000...",
+      "curl: (28) Connection timed out after 5009 milliseconds"
+    ]
+  },
+  "axis2": {
+    "securityExposure": 6.5,
+    "rating": "MEDIUM",
+    "logrotateExit": 0,
+    "logrotateErrorsIncludingDuplicates": 0,
+    "memoryMaxBytes": 1073741824,
+    "cpuQuotaPercent": 150,
+    "restart": "on-failure",
+    "noNewPrivileges": true,
+    "protectSystem": "strict",
+    "systemctl": [
+      "ReadWritePaths=/var/lib/traceverity /var/log/traceverity",
+      "CPUQuotaPerSecUSec=1.500000s",
+      "MemoryMax=1073741824",
+      "NoNewPrivileges=yes",
+      "ProtectSystem=strict"
+    ],
+    "excerpts": [
+      "     Active: active (running) since Sat 2027-01-02 05:24:19 KST; 34s ago",
+      "Jan 02 05:24:19 <VM_HOSTNAME> piw-web[5041]: INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)",
+      "→ Overall exposure level for traceverity.service: 6.5 MEDIUM 😐",
+      "considering log /var/log/traceverity/ops.log",
+      "errors=0"
+    ]
+  },
+  "axis3": {
+    "finalExit": {
+      "healthcheck": 0,
+      "backup": 0,
+      "resource": 0
+    },
+    "archives": [
+      {
+        "file": "traceverity-20270101T202538Z.tar.gz",
+        "sha256": "9d14462865627e010d60eb2b965cefa90d94c23b911b50093d9b5e930c06df68"
+      },
+      {
+        "file": "traceverity-20270101T202541Z.tar.gz",
+        "sha256": "085ca2db6a35006d7ef6ee2c4fdbe1521e84a789fd95b3c1434777c9ef3edb90"
+      },
+      {
+        "file": "traceverity-20270101T202902Z.tar.gz",
+        "sha256": "b8f86a6b7c98c65aac682e3495c80dfb44635e9def313232bb153e4bcf41d38e"
+      }
+    ],
+    "restoredReady": 1,
+    "retentionDays": 14,
+    "manifestChecks": {
+      "traceverity.env": "OK",
+      "data/canonical.duckdb": "OK"
+    },
+    "observedTimerKst": {
+      "healthcheck": "2027-01-02T05:24:35+09:00",
+      "backup": "2027-01-02T05:25:41+09:00",
+      "resource": "2027-01-02T05:23:30+09:00"
+    },
+    "backupOverrideSeconds": 60,
+    "backupOriginalScheduleRestored": "02:00:00",
+    "shellcheck": [
+      "deploy/install.sh",
+      "scripts/ops/healthcheck.sh",
+      "scripts/ops/backup_verify.sh",
+      "scripts/ops/resource_check.sh"
+    ],
+    "systemdOneshots": [
+      "traceverity-healthcheck.service",
+      "traceverity-resource.service",
+      "traceverity-backup.service"
+    ],
+    "opsLog": [
+      "2027-01-01T20:29:02Z healthcheck.sh OK ready http://127.0.0.1:8000/api/health",
+      "2027-01-01T20:29:02Z healthcheck.sh OK ready https://127.0.0.1/api/health",
+      "2027-01-01T20:29:02Z resource_check.sh OK disk_percent[/var/lib/traceverity]=16 max=85",
+      "2027-01-01T20:29:02Z resource_check.sh OK inode_percent[/var/lib/traceverity]=5 max=85",
+      "2027-01-01T20:29:02Z resource_check.sh OK memory_available_percent=78 min=10",
+      "2027-01-01T20:29:02Z resource_check.sh OK restarts=0 max=3",
+      "2027-01-01T20:29:03Z backup_verify.sh OK archive=traceverity-20270101T202902Z.tar.gz checksums verified, restored ready=1",
+      "2027-01-01T20:29:03Z backup_verify.sh OK backup complete retention_days=14"
+    ],
+    "restore": "DatasetResolver compared original and temporary restore by log_id, status and dataset_id. SHA256SUMS rechecked on final archive.",
+    "timerExcerpts": [
+      "Jan 02 05:24:35 <VM_HOSTNAME> systemd[1]: Finished traceverity-healthcheck.service - TraceVerity Check API and HTTPS readiness.",
+      "Jan 02 05:23:31 <VM_HOSTNAME> systemd[1]: Finished traceverity-resource.service - TraceVerity Check system resources and restarts.",
+      "Jan 02 05:25:42 <VM_HOSTNAME> systemd[1]: Finished traceverity-backup.service - TraceVerity Back up and verify restored datasets.",
+      "OnCalendar=*-*-* 02:00:00"
+    ]
+  },
+  "baseline": {
+    "health": "/api/health",
+    "summary": "/api/logs/bpic2012/summary",
+    "systemdActive": true,
+    "healthHttp": 200,
+    "summaryHttp": 200,
+    "status": "ok",
+    "canonical": "ready",
+    "unavailable": 0,
+    "bpic2012": {
+      "case_count": 13087,
+      "raw_event_count": 262200,
+      "analysis_event_count": 164506,
+      "variant_count": 4336
+    },
+    "fullHealthMatchesBaseline": true,
+    "fullSummaryMatchesBaseline": true
+  },
+  "incidents": {
+    "port": {
+      "reproduce": [
+        "systemctl stop traceverity",
+        "Python socket.listen on 127.0.0.1:8000",
+        "systemctl start traceverity; wait for start limit"
+      ],
+      "diagnostics": [
+        {
+          "command": "ss -tulpn | grep 8000",
+          "excerpt": [
+            "tcp   LISTEN 0      128           127.0.0.1:8000      0.0.0.0:*    users:((\"python3\",pid=6035,fd=3))"
+          ]
+        },
+        {
+          "command": "systemctl status traceverity --no-pager",
+          "excerpt": [
+            "     Active: failed (Result: exit-code) since Sat 2027-01-02 05:26:26 KST; 145ms ago",
+            "Jan 02 05:26:26 <VM_HOSTNAME> systemd[1]: traceverity.service: Scheduled restart job, restart counter is at 5.",
+            "Jan 02 05:26:26 <VM_HOSTNAME> systemd[1]: traceverity.service: Start request repeated too quickly."
+          ]
+        },
+        {
+          "command": "journalctl -xeu traceverity -n 40 --no-pager",
+          "excerpt": [
+            "Jan 02 05:26:11 <VM_HOSTNAME> piw-web[6054]: ERROR:    [Errno 98] error while attempting to bind on address ('127.0.0.1', 8000): address already in use"
+          ]
+        }
+      ],
+      "cause": "Python listener PID 6035 on 127.0.0.1:8000, errno 98",
+      "observed": {
+        "restarts": 5,
+        "startLimitBurst": 5,
+        "state": "failed",
+        "result": "exit-code"
+      },
+      "recover": [
+        "Terminate the temporary listener",
+        "systemctl reset-failed traceverity",
+        "systemctl start traceverity"
+      ],
+      "verification": {
+        "systemdActive": true,
+        "healthHttp": 200,
+        "summaryHttp": 200,
+        "status": "ok",
+        "canonical": "ready",
+        "unavailable": 0,
+        "bpic2012": {
+          "case_count": 13087,
+          "raw_event_count": 262200,
+          "analysis_event_count": 164506,
+          "variant_count": 4336
+        },
+        "fullHealthMatchesBaseline": true,
+        "fullSummaryMatchesBaseline": true
+      }
+    },
+    "disk": {
+      "reproduce": [
+        "Stop nginx and copy original logs. Mount 128 MiB ext4 loop image at /var/log/nginx, start nginx, GET /api/health.",
+        "Append 92 MiB to open access.log, then unlink it."
+      ],
+      "diagnostics": [
+        {
+          "command": "df -h /var/log/nginx (after unlink)",
+          "excerpt": [
+            "/dev/loop0      104M   93M  3.0M  97% /var/log/nginx"
+          ]
+        },
+        {
+          "command": "du -sh /var/log/nginx (after unlink)",
+          "excerpt": [
+            "20K\t/var/log/nginx"
+          ]
+        },
+        {
+          "command": "lsof +L1",
+          "excerpt": [
+            "nginx     6215     root    4w   REG    7,0 96469087     0   13 /var/log/nginx/access.log (deleted)",
+            "nginx     6216 www-data    4w   REG    7,0 96469087     0   13 /var/log/nginx/access.log (deleted)",
+            "nginx     6217 www-data    4w   REG    7,0 96469087     0   13 /var/log/nginx/access.log (deleted)",
+            "unattende  975     root  txt    REG    8,1  8025024     0 2065 /usr/bin/python3.12 (deleted)"
+          ]
+        },
+        {
+          "command": "nginx -s reopen; df -h /var/log/nginx; lsof +L1 (access.log count)",
+          "excerpt": [
+            "/dev/loop0      104M   24K   95M   1% /var/log/nginx",
+            "deleted_access_log_handles=0"
+          ]
+        }
+      ],
+      "cause": "unlinked access.log still open by nginx",
+      "observed": {
+        "loopImageMiB": 128,
+        "writtenMiB": 92,
+        "remainingAccessLogHandles": 0,
+        "unrelatedDeletedFiles": "PID 975 /usr/bin/python3.12 remained open in lsof +L1",
+        "usedPercent": [
+          1,
+          97,
+          97,
+          1
+        ],
+        "afterUnlinkDu": "20K",
+        "openPids": [
+          6215,
+          6216,
+          6217
+        ]
+      },
+      "recover": [
+        "nginx -s reopen",
+        "Stop nginx, unmount loop, compare original logs, start nginx and remove test image."
+      ],
+      "verification": {
+        "systemdActive": true,
+        "healthHttp": 200,
+        "summaryHttp": 200,
+        "status": "ok",
+        "canonical": "ready",
+        "unavailable": 0,
+        "bpic2012": {
+          "case_count": 13087,
+          "raw_event_count": 262200,
+          "analysis_event_count": 164506,
+          "variant_count": 4336
+        },
+        "fullHealthMatchesBaseline": true,
+        "fullSummaryMatchesBaseline": true
+      }
+    },
+    "oom": {
+      "reproduce": [
+        "Preview and build BPIC12 via /api/imports/preview and /api/imports/build as bpic2012-oom-probe.",
+        "Apply 99-oom-test.conf with MemoryMax=80M and MemorySwapMax=0. Reload, restart and repeat the import."
+      ],
+      "diagnostics": [
+        {
+          "command": "systemctl show traceverity; ps (idle and after normal build)",
+          "excerpt": [
+            "MemoryCurrent=61517824",
+            "   6115 traceverity    109400 429868 /opt/traceverity/.venv/bin/python /opt/traceverity/.venv/bin/piw-web --port 8000 --database /var/lib/traceverity/core/bpic2012.duckdb --registry-root /var/lib/traceverity/datasets --upload-root /var/lib/traceverity/imports --web-dist /var/www/traceverity",
+            "MemoryPeak=150069248"
+          ]
+        },
+        {
+          "command": "dmesg -T | grep -iE \"oom|killed process|memory cgroup\"",
+          "excerpt": [
+            "[Sat Jan  2 05:27:47 2027] Memory cgroup out of memory: Killed process 6458 (piw-web) total-vm:428292kB, anon-rss:81096kB, file-rss:47232kB, shmem-rss:0kB, UID:999 pgtables:420kB oom_score_adj:0"
+          ]
+        },
+        {
+          "command": "systemctl status traceverity --no-pager",
+          "excerpt": [
+            "     Active: activating (auto-restart) (Result: oom-kill) since Sat 2027-01-02 05:27:47 KST; 359ms ago",
+            "    Process: 6458 ExecStart=/opt/traceverity/.venv/bin/piw-web --port ${PIW_PORT} --database ${PIW_DATABASE} --registry-root ${PIW_REGISTRY_ROOT} --upload-root ${PIW_UPLOAD_ROOT} --web-dist ${PIW_WEB_DIST} (code=killed, signal=KILL)"
+          ]
+        },
+        {
+          "command": "free -h",
+          "excerpt": [
+            "Mem:           1.9Gi       360Mi       709Mi       888Ki       998Mi       1.5Gi",
+            "Swap:             0B          0B          0B"
+          ]
+        },
+        {
+          "command": "journalctl -u traceverity -n 30 --no-pager",
+          "excerpt": [
+            "Jan 02 05:27:47 <VM_HOSTNAME> systemd[1]: traceverity.service: Failed with result 'oom-kill'."
+          ]
+        },
+        {
+          "command": "journalctl -u traceverity-healthcheck.service -n 24 --no-pager",
+          "excerpt": [
+            "Jan 02 05:27:47 <VM_HOSTNAME> healthcheck.sh[6488]: curl: (56) Recv failure: Connection reset by peer",
+            "Jan 02 05:27:49 <VM_HOSTNAME> systemd[1]: traceverity-healthcheck.service: Main process exited, code=exited, status=1/FAILURE"
+          ]
+        }
+      ],
+      "cause": "BPIC12 build exceeded traceverity cgroup limit",
+      "observed": {
+        "normalBuildPeakBytes": 150069248,
+        "result": "oom-kill",
+        "buildHttp": 502,
+        "probeLimitBytes": 83886080,
+        "idleMemoryCurrentBytes": 61517824,
+        "swapLimitBytes": 0,
+        "killedPid": 6458,
+        "idleRssKiB": 109400,
+        "normalBuildHttp": 200
+      },
+      "recover": [
+        "Remove drop-in and stop service. Clean probe DB, registry and upload.",
+        "systemctl daemon-reload && systemctl reset-failed traceverity && systemctl restart traceverity",
+        "Remove the interrupted build TSV. Repeat health check after overlapping timer failure."
+      ],
+      "verification": {
+        "systemdActive": true,
+        "healthHttp": 200,
+        "summaryHttp": 200,
+        "status": "ok",
+        "canonical": "ready",
+        "unavailable": 0,
+        "bpic2012": {
+          "case_count": 13087,
+          "raw_event_count": 262200,
+          "analysis_event_count": 164506,
+          "variant_count": 4336
+        },
+        "fullHealthMatchesBaseline": true,
+        "fullSummaryMatchesBaseline": true
+      }
+    },
+    "network": {
+      "firewall": {
+        "reproduce": [
+          "ufw delete allow proto tcp from <MGMT_CIDR> to any port 443"
+        ],
+        "diagnostics": [
+          {
+            "command": "ufw status verbose (before restore)",
+            "excerpt": [
+              "Default: deny (incoming), allow (outgoing), disabled (routed)",
+              "22/tcp                     ALLOW IN    <MGMT_CIDR>",
+              "80/tcp                     ALLOW IN    <MGMT_CIDR>"
+            ]
+          },
+          {
+            "command": "curl.exe --noproxy * -vk --max-time 5 https://<VM_IPV4>/api/health",
+            "excerpt": [
+              "*   Trying <VM_IPV4>:443...",
+              "curl: (28) Connection timed out after 5014 milliseconds"
+            ]
+          },
+          {
+            "command": "ufw status verbose (after restore)",
+            "excerpt": [
+              "443/tcp                    ALLOW IN    <MGMT_CIDR>"
+            ]
+          }
+        ],
+        "cause": "UFW 443 allow removed",
+        "observed": {
+          "timeoutMs": 5014,
+          "hostCurlExit": 28,
+          "hostHttp": 200
+        },
+        "recover": [
+          "ufw allow proto tcp from <MGMT_CIDR> to any port 443",
+          "Repeat Windows HTTPS health check."
+        ],
+        "verification": {
+          "systemdActive": true,
+          "healthHttp": 200,
+          "summaryHttp": 200,
+          "status": "ok",
+          "canonical": "ready",
+          "unavailable": 0,
+          "bpic2012": {
+            "case_count": 13087,
+            "raw_event_count": 262200,
+            "analysis_event_count": 164506,
+            "variant_count": 4336
+          },
+          "fullHealthMatchesBaseline": true,
+          "fullSummaryMatchesBaseline": true
+        }
+      },
+      "upstream": {
+        "reproduce": [
+          "Change proxy_pass port from 8000 to 8099 in traceverity-common.conf.",
+          "nginx -t && systemctl reload nginx"
+        ],
+        "diagnostics": [
+          {
+            "command": "curl -vk --max-time 10 --cacert /etc/traceverity/tls/server.crt https://127.0.0.1/api/health",
+            "excerpt": [
+              "< HTTP/1.1 502 Bad Gateway"
+            ]
+          },
+          {
+            "command": "nc -zv 127.0.0.1 8099; nc -zv 127.0.0.1 8000",
+            "excerpt": [
+              "nc: connect to 127.0.0.1 port 8099 (tcp) failed: Connection refused",
+              "Connection to 127.0.0.1 8000 port [tcp/*] succeeded!"
+            ]
+          },
+          {
+            "command": "ufw status verbose",
+            "excerpt": [
+              "443/tcp                    ALLOW IN    <MGMT_CIDR>"
+            ]
+          },
+          {
+            "command": "tail -n 20 /var/log/nginx/error.log",
+            "excerpt": [
+              "2027/01/02 05:28:36 [error] 7065#7065: *33 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: _, request: \"GET /api/health HTTP/1.1\", upstream: \"http://127.0.0.1:8099/api/health\", host: \"127.0.0.1\""
+            ]
+          }
+        ],
+        "cause": "nginx upstream set to 8099 while application listened on 8000",
+        "observed": {
+          "http": 502,
+          "ncExit": 1,
+          "errno": 111
+        },
+        "recover": [
+          "Restore saved snippet with port 8000.",
+          "nginx -t && systemctl reload nginx"
+        ],
+        "verification": {
+          "systemdActive": true,
+          "healthHttp": 200,
+          "summaryHttp": 200,
+          "status": "ok",
+          "canonical": "ready",
+          "unavailable": 0,
+          "bpic2012": {
+            "case_count": 13087,
+            "raw_event_count": 262200,
+            "analysis_event_count": 164506,
+            "variant_count": 4336
+          },
+          "fullHealthMatchesBaseline": true,
+          "fullSummaryMatchesBaseline": true
+        }
+      }
+    }
+  },
+  "fixes": [
+    {
+      "path": "deploy/install.sh",
+      "issue": "SC2163 / SC2015"
+    },
+    {
+      "path": "deploy/nginx/traceverity-selfsigned.conf",
+      "issue": "HTTP GET/HEAD 308 to required 301, other methods retain 308"
+    },
+    {
+      "path": "scripts/ops/backup_verify.sh",
+      "issue": "GNU find -exec requires {} immediately before +. cp now uses -t."
+    }
+  ],
+  "final": {
+    "restarts": 0,
+    "unavailable": 0,
+    "temporaryArtifactsAbsent": true,
+    "activeTimers": 3,
+    "registered": 0,
+    "verification": {
+      "systemdActive": true,
+      "healthHttp": 200,
+      "summaryHttp": 200,
+      "status": "ok",
+      "canonical": "ready",
+      "unavailable": 0,
+      "bpic2012": {
+        "case_count": 13087,
+        "raw_event_count": 262200,
+        "analysis_event_count": 164506,
+        "variant_count": 4336
+      },
+      "fullHealthMatchesBaseline": true,
+      "fullSummaryMatchesBaseline": true
+    },
+    "excerpts": [
+      "temporary artifacts absent",
+      "NRestarts=0",
+      "MemoryMax=1073741824",
+      "DropInPaths=",
+      "    proxy_pass http://127.0.0.1:8000;"
+    ]
+  }
+}
