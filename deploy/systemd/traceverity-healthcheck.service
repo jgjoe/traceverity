@@ -1,0 +1,15 @@
+[Unit]
+Description=TraceVerity Check API and HTTPS readiness
+After=traceverity.service nginx.service
+
+[Service]
+Type=oneshot
+User=traceverity
+EnvironmentFile=/etc/traceverity/traceverity.env
+ExecStart=/usr/local/lib/traceverity/ops/healthcheck.sh
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/log/traceverity
