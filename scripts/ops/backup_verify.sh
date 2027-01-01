@@ -46,7 +46,7 @@ check_wal
 cp -P -- "$PIW_DATABASE" "$snapshot/data/canonical.duckdb"
 (
     cd "$PIW_REGISTRY_ROOT"
-    find . -name '*.duckdb' -exec cp -P --parents -- '{}' "$snapshot/data/registry/" +
+    find . -name '*.duckdb' -exec cp -P --parents -t "$snapshot/data/registry/" -- '{}' +
 )
 cp -RP -- "$PIW_UPLOAD_ROOT" "$snapshot/data/uploads"
 cp /etc/traceverity/traceverity.env "$snapshot/"

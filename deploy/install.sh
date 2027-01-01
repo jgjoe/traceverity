@@ -73,12 +73,13 @@ while IFS= read -r line || [[ -n $line ]]; do
         ''|'#'*) continue ;;
         PIW_PORT=*|PIW_DATABASE=*|PIW_REGISTRY_ROOT=*|PIW_UPLOAD_ROOT=*|PIW_WEB_DIST=*)
             [[ $line =~ ^PIW_[A-Z_]+=([a-zA-Z0-9_./-]+)$ ]] || die "invalid PIW setting"
-            export "$line"
+            export "${line?}"
             ;;
     esac
 done < "$env_file"
-[[ $PIW_PORT =~ ^[1-9][0-9]{3,4}$ ]] && ((PIW_PORT >= 1024 && PIW_PORT <= 65535)) ||
+if [[ ! $PIW_PORT =~ ^[1-9][0-9]{3,4}$ ]] || ((PIW_PORT < 1024 || PIW_PORT > 65535)); then
     die "PIW_PORT must be 1024..65535"
+fi
 [[ $PIW_WEB_DIST == /var/www/traceverity ]] || die "PIW_WEB_DIST must match Nginx root"
 [[ $PIW_DATABASE =~ ^/var/lib/traceverity/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\.duckdb$ ]] ||
     die "use /var/lib/traceverity/<directory>/<name>.duckdb"

@@ -135,6 +135,8 @@ npm run test:e2e
   금지 권한 동작·허용 grounding 이탈·경로 패턴 검출은 0이지만 보편적 안전 보장은 아닙니다.
 - **Help Desk 사례 분석** — 재작업 상위 세 활동의 비중 85.67%와 긴 duration 관련
   경로를 집계하고, 실제 대기시간·업무 SLA·인과 효과와 구분한 개선 가설을 제시했습니다.
+- **V3 Linux 운영·장애 복구** — 로컬 Ubuntu 24.04 VM에서 서비스 배포와 장애 4종의 복구를 검증했습니다.
+  [`docs/V3-LINUX-OPS.md`](docs/V3-LINUX-OPS.md) · [`evidence/v3-linux-ops-summary.json`](evidence/v3-linux-ops-summary.json)
 
 실행 명령·실측·한계는 [`docs/V2-VERIFICATION.md`](docs/V2-VERIFICATION.md),
 분석 전문은 [`docs/HELPDESK-ANALYSIS.md`](docs/HELPDESK-ANALYSIS.md)에 있습니다.
