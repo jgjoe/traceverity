@@ -63,13 +63,13 @@ loki.source.journal "units" {
 
 loki.source.journal "kernel" {
   matches    = "_TRANSPORT=kernel"
-  labels     = { source = "kernel" }
+  labels     = { source = "kernel_oom" }
   forward_to = [loki.process.oom.receiver]
 }
 
 loki.process "oom" {
   stage.match {
-    selector = `{source="kernel"} !~ "(?i)(oom|killed process|memory cgroup)"`
+    selector = `{source="kernel_oom"} !~ "(?i)(oom|killed process|memory cgroup)"`
     stage.drop {
       expression = "(?s).*"
     }

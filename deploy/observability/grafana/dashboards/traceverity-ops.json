@@ -485,7 +485,7 @@
             "type": "loki",
             "uid": "tv-loki"
           },
-          "expr": "{source=\"kernel\"}",
+          "expr": "{source=\"kernel_oom\"}",
           "queryType": "range"
         }
       ],
