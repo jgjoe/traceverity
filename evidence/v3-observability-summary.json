@@ -1,0 +1,475 @@
+{
+  "scope": {
+    "baseHeadBeforeFixes": "d905b243c8a0226a54181c670dc03a5e75d70c69",
+    "environment": "Windows host, local Multipass VM, self-signed TLS",
+    "notes": "Selected output only. Times in UTC. Addresses outside loopback and VM identity masked. No credentials or raw client log lines.",
+    "unverified": [
+      "Concurrent imports",
+      "Long-term retention and storage growth",
+      "External notifications",
+      "Cloud deployment"
+    ],
+    "order": "Kernel label fix, load and host checks, Nginx drill, mount exclusion fix, two installs with verification, resource snapshot, disk and OOM drills.",
+    "capturedUtc": "2027-01-02T00:02:29Z"
+  },
+  "vm": {
+    "name": "<VM_HOSTNAME>",
+    "ip": "<VM_IPV4>",
+    "host": "<HOST_IPV4>",
+    "cidr": "<MGMT_CIDR>",
+    "os": "Ubuntu 24.04.5 LTS",
+    "vcpu": 2,
+    "ramGiB": 2
+  },
+  "deployment": {
+    "packages": {
+      "prometheus": "2.45.3+ds-2ubuntu0.3",
+      "prometheus-node-exporter": "1.7.0-1ubuntu0.3",
+      "prometheus-blackbox-exporter": "0.24.0-2ubuntu0.3",
+      "grafana": "13.4.1",
+      "loki": "3.7.11",
+      "alloy": "1.23.0-1"
+    },
+    "originalInstallExit": 0,
+    "originalVerifyExit": 0,
+    "installExit": 0,
+    "verifyExit": 0,
+    "rerunExit": 0,
+    "rerunVerifyExit": 0,
+    "grafanaEnv": {
+      "owner": "root:root",
+      "mode": "0600",
+      "sameInodeMtimeAndContent": true
+    },
+    "scrapeSeconds": 15,
+    "evaluationSeconds": 15,
+    "prometheusRetention": [
+      "7d",
+      "512MB"
+    ],
+    "lokiRetention": "168h"
+  },
+  "fixes": [
+    {
+      "files": [
+        "deploy/observability/alloy/config.alloy",
+        "deploy/observability/grafana/dashboards/traceverity-ops.json"
+      ],
+      "change": "Changed source=\"kernel\" to source=\"kernel_oom\" in journal ingestion, filter and dashboard query to match the required LogQL selector."
+    },
+    {
+      "files": [
+        "deploy/observability/systemd/prometheus-node-exporter.service.d/traceverity.conf"
+      ],
+      "change": "Ubuntu node_exporter excluded /mnt by default. At df 96%, no series or alert appeared. Removed mnt from the mount point exclusion list, preserving the other exclusions."
+    }
+  ],
+  "resources": {
+    "capturedUtc": "2027-01-01T23:49:45Z",
+    "freeMiB": {
+      "total": 1902,
+      "used": 730,
+      "free": 97,
+      "shared": 0,
+      "buffCache": 1240,
+      "available": 1171,
+      "swapTotal": 0
+    },
+    "unitNotes": "systemctl show, bytes. null means the timer did not report this property.",
+    "units": {
+      "traceverity": {
+        "ActiveState": "active",
+        "MemoryCurrent": 117297152,
+        "MemoryPeak": 194887680,
+        "MemoryMax": 1073741824,
+        "OOMScoreAdjust": 0
+      },
+      "nginx": {
+        "ActiveState": "active",
+        "MemoryCurrent": 5087232,
+        "MemoryPeak": 11567104,
+        "MemoryMax": "infinity",
+        "OOMScoreAdjust": 0
+      },
+      "prometheus": {
+        "ActiveState": "active",
+        "MemoryCurrent": 17571840,
+        "MemoryPeak": 18046976,
+        "MemoryMax": 268435456,
+        "OOMScoreAdjust": 500
+      },
+      "prometheus-node-exporter": {
+        "ActiveState": "active",
+        "MemoryCurrent": 2912256,
+        "MemoryPeak": 2977792,
+        "MemoryMax": 67108864,
+        "OOMScoreAdjust": 500
+      },
+      "prometheus-blackbox-exporter": {
+        "ActiveState": "active",
+        "MemoryCurrent": 3403776,
+        "MemoryPeak": 3432448,
+        "MemoryMax": 67108864,
+        "OOMScoreAdjust": 500
+      },
+      "loki": {
+        "ActiveState": "active",
+        "MemoryCurrent": 36139008,
+        "MemoryPeak": 36577280,
+        "MemoryMax": 268435456,
+        "OOMScoreAdjust": 500
+      },
+      "alloy": {
+        "ActiveState": "active",
+        "MemoryCurrent": 60350464,
+        "MemoryPeak": 60878848,
+        "MemoryMax": 201326592,
+        "OOMScoreAdjust": 500
+      },
+      "grafana-server": {
+        "ActiveState": "active",
+        "MemoryCurrent": 335347712,
+        "MemoryPeak": 335548416,
+        "MemoryMax": 335544320,
+        "OOMScoreAdjust": 500
+      },
+      "traceverity-obs-metrics.timer": {
+        "ActiveState": "active",
+        "MemoryCurrent": null,
+        "MemoryPeak": null,
+        "MemoryMax": null,
+        "OOMScoreAdjust": null
+      }
+    },
+    "grafanaEventsAfterRestart": {
+      "oom_kill": 0,
+      "NRestarts": 0
+    },
+    "grafanaEarlierSample": {
+      "notes": "Before mount exclusion fix. File cache counted by cgroup.",
+      "MemoryPeak": 335548416,
+      "anon": 225619968,
+      "file": 101933056,
+      "inactive_file": 76382208,
+      "oom_kill": 0
+    }
+  },
+  "load": {
+    "startUtc": "2027-01-01T23:44:57Z",
+    "endUtc": "2027-01-01T23:45:02Z",
+    "source": "BPI_Challenge_2012.xes.gz",
+    "logId": "bpic2012-obs-load-probe",
+    "runs": 1,
+    "previewHttp": 200,
+    "buildHttp": 200,
+    "allUnitsActiveBeforeAndAfter": true,
+    "sampleSleepSeconds": 0.2,
+    "samples": 25,
+    "minAvailableMiB": 1100,
+    "memoryPeakBeforeBytes": 122781696,
+    "memoryPeakAfterBytes": 194887680,
+    "vmstatOomKill": [
+      0,
+      0
+    ],
+    "databaseCreated": true,
+    "registryAbsentBeforeAndAfter": true,
+    "importsAndDatasetsEmptyAfter": true
+  },
+  "security": {
+    "listenAddress": "127.0.0.1",
+    "tcpListeners": [
+      3000,
+      3100,
+      9090,
+      9096,
+      9100,
+      9115,
+      12345
+    ],
+    "ufw": "active, deny incoming",
+    "allowTcpFromManagement": [
+      22,
+      80,
+      443
+    ],
+    "alloyPrimary": "alloy",
+    "alloySupplementary": [
+      "adm",
+      "systemd-journal"
+    ],
+    "wwwDataGroups": [
+      "www-data"
+    ],
+    "hostCommand": "curl.exe --noproxy '*' --max-time 3 -s -o NUL http://<VM_IPV4>:<PORT>/",
+    "hostChecks": [
+      {
+        "port": 3000,
+        "exit": 28,
+        "elapsedMs": 3058
+      },
+      {
+        "port": 9090,
+        "exit": 28,
+        "elapsedMs": 3040
+      },
+      {
+        "port": 3100,
+        "exit": 28,
+        "elapsedMs": 3039
+      },
+      {
+        "port": 9100,
+        "exit": 28,
+        "elapsedMs": 3042
+      },
+      {
+        "port": 9115,
+        "exit": 28,
+        "elapsedMs": 3056
+      },
+      {
+        "port": 12345,
+        "exit": 28,
+        "elapsedMs": 3050
+      }
+    ]
+  },
+  "grafana": {
+    "dashboardUid": "traceverity-ops",
+    "panels": 16,
+    "health": {
+      "tv-prometheus": "OK",
+      "tv-loki": "OK"
+    },
+    "proxy": {
+      "probe_success": {
+        "blackbox_http_internal": 1,
+        "blackbox_https_nginx": 1
+      },
+      "lokiSourceValues": [
+        "journal",
+        "kernel",
+        "kernel_oom",
+        "nginx_access",
+        "nginx_error"
+      ]
+    }
+  },
+  "drills": {
+    "dateUtc": "2027-01-01",
+    "resolvedDefinition": "Recovered metric and absent from Prometheus /api/v1/alerts",
+    "nginx": {
+      "upstreamPort": [
+        8000,
+        8099,
+        8000
+      ],
+      "nginxTestAndReloadExit": [
+        0,
+        0
+      ],
+      "alert": "TraceVerityHealthProbeDown",
+      "pending": "23:45:35",
+      "firing": "23:46:07",
+      "resolved": "23:46:20",
+      "blackbox_http_internal": [
+        1,
+        1,
+        1
+      ],
+      "blackbox_https_nginx": [
+        1,
+        0,
+        1
+      ],
+      "logql": [
+        {
+          "query": "{source=\"nginx_access\"} | json | status=\"502\"",
+          "matches": 7,
+          "status": 502,
+          "upstream_status": "502",
+          "request_time_seconds": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.001
+          ]
+        },
+        {
+          "query": "{source=\"nginx_error\"} |= \"(111: Connection refused)\"",
+          "matches": 7
+        }
+      ]
+    },
+    "disk": {
+      "imageMiB": 128,
+      "filesystem": "ext4",
+      "mountpoint": "/mnt/traceverity-disk-test",
+      "alert": "TraceVerityDiskUsageHigh",
+      "dfPercent": [
+        1,
+        96,
+        1
+      ],
+      "pending": "23:50:07",
+      "firing": "23:50:35",
+      "resolved": "23:50:51",
+      "prometheusPercent": [
+        95.43318925014094,
+        8.641232850967862
+      ],
+      "mountedAtResolution": true,
+      "cleanup": "Removed fill file before resolution. Unmounted and removed image and directory after resolution."
+    },
+    "oom": {
+      "alert": "TraceVerityServiceMemoryOrOOM",
+      "dropIn": "/etc/systemd/system/traceverity.service.d/99-oom-test.conf",
+      "limits": {
+        "MemoryMax": 83886080,
+        "MemorySwapMax": 0
+      },
+      "previewHttp": 200,
+      "buildHttp": 502,
+      "metricSamples": [
+        {
+          "utc": "23:51:00",
+          "traceverity_service_memory_max_bytes": 1073741824,
+          "traceverity_service_memory_working_set_bytes": 109793280,
+          "node_systemd_service_restart_total{name=\"traceverity.service\"}": 0,
+          "node_vmstat_oom_kill": 0
+        },
+        {
+          "utc": "23:52:00",
+          "traceverity_service_memory_max_bytes": 83886080,
+          "traceverity_service_memory_working_set_bytes": 46510080,
+          "node_systemd_service_restart_total{name=\"traceverity.service\"}": 0,
+          "node_vmstat_oom_kill": 0
+        },
+        {
+          "utc": "23:52:15",
+          "traceverity_service_memory_max_bytes": 83886080,
+          "traceverity_service_memory_working_set_bytes": 60895232,
+          "node_systemd_service_restart_total{name=\"traceverity.service\"}": 1,
+          "node_vmstat_oom_kill": 1
+        },
+        {
+          "utc": "23:52:30",
+          "traceverity_service_memory_max_bytes": 83886080,
+          "traceverity_service_memory_working_set_bytes": 46366720,
+          "node_systemd_service_restart_total{name=\"traceverity.service\"}": 1,
+          "node_vmstat_oom_kill": 1
+        },
+        {
+          "utc": "23:53:15",
+          "traceverity_service_memory_max_bytes": 1073741824,
+          "traceverity_service_memory_working_set_bytes": 62545920,
+          "node_systemd_service_restart_total{name=\"traceverity.service\"}": 0,
+          "node_vmstat_oom_kill": 1
+        }
+      ],
+      "alertsBeforeBuild": [],
+      "memory_near_limit": "Not observed before or after the build. No firing or resolution transition for this reason.",
+      "pending": "23:52:22",
+      "firing": "23:52:38",
+      "firingReasons": [
+        "service_restart",
+        "vm_oom_kill"
+      ],
+      "firingValues": [
+        1.0068410256410256,
+        1.0068410256410256
+      ],
+      "window": "10m",
+      "logql": [
+        {
+          "query": "{source=\"journal\",unit=\"traceverity.service\"} |= \"Failed with result 'oom-kill'\"",
+          "matches": 1,
+          "excerpt": "traceverity.service: Failed with result 'oom-kill'."
+        },
+        {
+          "query": "{source=\"kernel_oom\"} |= \"Memory cgroup out of memory: Killed process\"",
+          "matches": 1,
+          "excerpt": "Memory cgroup out of memory: Killed process 14793 (piw-web)"
+        }
+      ],
+      "recovery": {
+        "utc": "23:52:45",
+        "MemoryMax": 1073741824,
+        "MemorySwapMax": "infinity",
+        "NRestarts": 0,
+        "stillFiring": [
+          "service_restart",
+          "vm_oom_kill"
+        ],
+        "removed": [
+          "99-oom-test.conf",
+          "bpic2012-obs-oom-probe.duckdb.building",
+          "piw-events-*.tsv",
+          "test upload"
+        ]
+      },
+      "resolvedUtc": "2027-01-02T00:02:07Z",
+      "activeAlertsAfterWindow": 0
+    }
+  },
+  "regression": {
+    "vm": {
+      "health": {
+        "http": 200,
+        "status": "ok",
+        "canonical": "ready",
+        "unavailable": 0
+      },
+      "summary": {
+        "http": 200,
+        "case_count": 13087,
+        "raw_event_count": 262200,
+        "analysis_event_count": 164506,
+        "variant_count": 4336
+      },
+      "opsExecMainStatus": {
+        "traceverity-healthcheck": 0,
+        "traceverity-resource": 0,
+        "traceverity-backup": 0
+      },
+      "logrotateDebugExit": 0,
+      "verifyExit": 0,
+      "shellcheck": {
+        "version": "0.9.0",
+        "command": "shellcheck deploy/install.sh scripts/ops/*.sh deploy/observability/*.sh",
+        "opsSource": "Installed copies matched the three repository SHA-256 digests.",
+        "exit": 0
+      },
+      "allNineUnitsActive": true,
+      "probes": [
+        1,
+        1
+      ],
+      "activeAlerts": 0,
+      "rules": "3 inactive, health ok",
+      "absent": [
+        "/tmp/traceverity-obs-stage",
+        "/mnt/traceverity-disk-test",
+        "99-oom-test.conf",
+        "test registry, DB, TSV and uploads"
+      ]
+    },
+    "host": {
+      "pytest": {
+        "command": "PIW_REQUIRE_REAL_DATA=1 uv run pytest -q",
+        "passed": 235,
+        "warnings": 2,
+        "elapsedSeconds": 54.94
+      },
+      "web": {
+        "buildExit": 0,
+        "playwrightPassed": 2,
+        "elapsedSeconds": 6.8
+      }
+    }
+  }
+}

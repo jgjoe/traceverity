@@ -1,0 +1,23 @@
+modules:
+  http_ready:
+    prober: http
+    timeout: 8s
+    http:
+      valid_status_codes: [200]
+      follow_redirects: false
+      fail_if_ssl: true
+      fail_if_body_not_matches_regexp: &ready
+        - '"canonical_dataset"\s*:\s*\{[^{}]*"status"\s*:\s*"ready"'
+        - '"datasets"\s*:\s*\{[^{}]*"unavailable"\s*:\s*0\s*[,}]'
+        - '"status"\s*:\s*"ok"'
+  https_ready:
+    prober: http
+    timeout: 8s
+    http:
+      valid_status_codes: [200]
+      follow_redirects: false
+      fail_if_not_ssl: true
+      fail_if_body_not_matches_regexp: *ready
+      tls_config:
+        ca_file: /etc/traceverity/tls/server.crt
+        insecure_skip_verify: false

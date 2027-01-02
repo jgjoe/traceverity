@@ -137,6 +137,7 @@ npm run test:e2e
   경로를 집계하고, 실제 대기시간·업무 SLA·인과 효과와 구분한 개선 가설을 제시했습니다.
 - **V3 Linux 운영·장애 복구** — 로컬 Ubuntu 24.04 VM에서 서비스 배포와 장애 4종의 복구를 검증했습니다.
   [`docs/V3-LINUX-OPS.md`](docs/V3-LINUX-OPS.md) · [`evidence/v3-linux-ops-summary.json`](evidence/v3-linux-ops-summary.json)
+- **[V3 Observability](docs/V3-OBSERVABILITY.md)** · 2 GiB VM에서 BPIC12 적재 여유와 장애 3종의 감지·복구를 확인했습니다. [실측 증거](evidence/v3-observability-summary.json)
 
 실행 명령·실측·한계는 [`docs/V2-VERIFICATION.md`](docs/V2-VERIFICATION.md),
 분석 전문은 [`docs/HELPDESK-ANALYSIS.md`](docs/HELPDESK-ANALYSIS.md)에 있습니다.

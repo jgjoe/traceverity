@@ -1,0 +1,78 @@
+loki.write "local" {
+  endpoint {
+    url = "http://127.0.0.1:3100/loki/api/v1/push"
+  }
+}
+
+loki.source.file "access" {
+  targets    = [{ __path__ = "/var/log/nginx/access.log", source = "nginx_access" }]
+  forward_to = [loki.process.access.receiver]
+}
+
+loki.process "access" {
+  stage.json {
+    expressions    = { status = "status" }
+    drop_malformed = false
+  }
+  stage.regex {
+    source     = "status"
+    expression = `^(?P<class>[1-5])[0-9]{2}$`
+  }
+  stage.template {
+    source   = "class"
+    template = "{{ if .Value }}{{ .Value }}xx{{ end }}"
+  }
+  stage.labels {
+    values = { status_class = "class" }
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.source.file "error" {
+  targets    = [{ __path__ = "/var/log/nginx/error.log", source = "nginx_error" }]
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.relabel "units" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+
+  // PID 1 reports the affected unit in UNIT while _SYSTEMD_UNIT is init.scope.
+  rule {
+    source_labels = ["__journal_unit"]
+    regex         = `((traceverity(-healthcheck|-resource|-backup)?|nginx)\.service)`
+    target_label  = "unit"
+  }
+
+  rule {
+    source_labels = ["unit"]
+    action        = "keep"
+    regex         = `(traceverity(-healthcheck|-resource|-backup)?|nginx)\.service`
+  }
+}
+
+loki.source.journal "units" {
+  labels        = { source = "journal" }
+  relabel_rules = loki.relabel.units.rules
+  forward_to    = [loki.write.local.receiver]
+}
+
+loki.source.journal "kernel" {
+  matches    = "_TRANSPORT=kernel"
+  labels     = { source = "kernel_oom" }
+  forward_to = [loki.process.oom.receiver]
+}
+
+loki.process "oom" {
+  stage.match {
+    selector = `{source="kernel_oom"} !~ "(?i)(oom|killed process|memory cgroup)"`
+    stage.drop {
+      expression = "(?s).*"
+    }
+  }
+  forward_to = [loki.write.local.receiver]
+}

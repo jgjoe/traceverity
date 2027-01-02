@@ -36,6 +36,7 @@ evidence/*
 !evidence/v2-ai-verification.json
 !evidence/v2-helpdesk-analysis.json
 !evidence/v3-linux-ops-summary.json
+!evidence/v3-observability-summary.json
 !evidence/performance/
 
 # Private/internal project state
