@@ -110,10 +110,10 @@ mv -T -- "$pending" "$archive"
 pending=
 log "OK archive=${archive##*/} checksums verified, restored ready=$ready"
 find "$dest" -maxdepth 1 -type f -name 'traceverity-*.tar.gz' -mmin "+$((days * 1440))" -delete
-# Optional phase 2 S3 upload, unverified.
+# Upload only after the local restore has passed.
 if [[ -n ${BACKUP_S3_URI:-} ]]; then
     [[ $BACKUP_S3_URI == s3://?* ]] || die "expected an S3 URI"
-    aws s3 cp "$archive" "${BACKUP_S3_URI%/}/"
+    aws s3 cp "$archive" "${BACKUP_S3_URI%/}/" --sse AES256 --only-show-errors
     log "OK S3 upload"
 fi
 log "OK backup complete retention_days=$days"

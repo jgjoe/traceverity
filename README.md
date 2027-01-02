@@ -138,6 +138,7 @@ npm run test:e2e
 - **V3 Linux 운영·장애 복구** — 로컬 Ubuntu 24.04 VM에서 서비스 배포와 장애 4종의 복구를 검증했습니다.
   [`docs/V3-LINUX-OPS.md`](docs/V3-LINUX-OPS.md) · [`evidence/v3-linux-ops-summary.json`](evidence/v3-linux-ops-summary.json)
 - **[V3 Observability](docs/V3-OBSERVABILITY.md)** · 2 GiB VM에서 BPIC12 적재 여유와 장애 3종의 감지·복구를 확인했습니다. [실측 증거](evidence/v3-observability-summary.json)
+- **[V3 AWS 2단계](docs/V3-AWS-STAGE2.md)** · 관리 IP로 제한한 EC2에서 Nginx Basic Auth, BPIC12 기준값, IAM Role을 통한 S3 백업·복원과 권한 거부 2건을 확인했습니다. [실측 증거](evidence/v3-aws-stage2-summary.json)
 
 실행 명령·실측·한계는 [`docs/V2-VERIFICATION.md`](docs/V2-VERIFICATION.md),
 분석 전문은 [`docs/HELPDESK-ANALYSIS.md`](docs/HELPDESK-ANALYSIS.md)에 있습니다.

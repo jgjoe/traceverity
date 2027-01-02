@@ -24,6 +24,7 @@ ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=169.254.169.254/32
 ReadWritePaths=/var/lib/traceverity /var/log/traceverity
 StandardOutput=journal
 StandardError=journal
