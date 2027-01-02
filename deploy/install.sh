@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Dedicated Ubuntu 24.04 VM, trusted checkout, system-wide uv on root's PATH.
-# sudo --preserve-env=SSH_CONNECTION bash deploy/install.sh --allow-cidr <management IPv4 CIDR> [--bpic12 <file>] [--web-dist-src <dir>]
+# sudo --preserve-env=SSH_CONNECTION bash deploy/install.sh --allow-cidr <management IPv4 CIDR> [--basic-auth] [--bpic12 <file>] [--web-dist-src <dir>]
 # At a local VM console only, add --local-console when using sudo.
 set -euo pipefail
 umask 022
@@ -12,12 +12,14 @@ dist=$repo/web/dist
 source_file=
 cidr=${UFW_ALLOW_CIDR:-}
 local_console=false
+basic_auth=false
+auth_snippet=/etc/nginx/snippets/traceverity-auth-basic.conf
+htpasswd=/etc/nginx/traceverity.htpasswd
 while (($#)); do
-    if [[ $1 == --local-console ]]; then
-        local_console=true
-        shift
-        continue
-    fi
+    case "$1" in
+        --local-console) local_console=true; shift; continue ;;
+        --basic-auth) basic_auth=true; shift; continue ;;
+    esac
     (($# >= 2)) || die "missing value for $1"
     case "$1" in
         --allow-cidr) cidr=$2 ;;
@@ -27,6 +29,11 @@ while (($#)); do
     esac
     shift 2
 done
+if [[ $basic_auth == true || -e $auth_snippet || -L $auth_snippet ]]; then
+    basic_auth=true
+    [[ -f $htpasswd && ! -L $htpasswd && -s $htpasswd ]] ||
+        die "Basic Auth requires a non-empty regular file (no symlink): $htpasswd"
+fi
 [[ -f $dist/index.html && -d $dist/assets ]] ||
     die "Build web/dist on the host with npm run build and transfer it, or pass --web-dist-src DIR"
 dist=$(realpath "$dist")
@@ -111,6 +118,14 @@ for port in 22 80 443; do
 done
 ufw --force enable
 apt-get install -y nginx openssl curl jq python3-venv logrotate sudo
+if [[ $basic_auth == true ]]; then
+    chown root:www-data "$htpasswd"
+    chmod 0640 "$htpasswd"
+    install -m 0644 "$repo/deploy/nginx/snippets/traceverity-auth-basic.conf" "$auth_snippet"
+    # Reuse the access log format that omits the authenticated username.
+    install -m 0644 "$repo/deploy/observability/nginx/traceverity-obs-format.conf" /etc/nginx/conf.d/
+    install -m 0644 "$repo/deploy/observability/nginx/traceverity-obs-logging.conf" /etc/nginx/snippets/
+fi
 
 getent group traceverity >/dev/null || groupadd --system traceverity
 id traceverity >/dev/null 2>&1 ||
